@@ -1,0 +1,1091 @@
+name: Build Maqa WA_Sticker v7
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Proje dosyalarini olustur
+        run: |
+          cat > settings.gradle.kts <<'WA_EOF'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+          rootProject.name = "WASticker"
+          include(":app")
+          WA_EOF
+          cat > build.gradle.kts <<'WA_EOF'
+          plugins {
+              id("com.android.application") version "8.5.2" apply false
+              id("org.jetbrains.kotlin.android") version "1.9.24" apply false
+          }
+          WA_EOF
+          cat > gradle.properties <<'WA_EOF'
+          org.gradle.jvmargs=-Xmx2g
+          android.useAndroidX=true
+          WA_EOF
+          mkdir -p app
+          cat > app/build.gradle.kts <<'WA_EOF'
+          plugins {
+              id("com.android.application")
+              id("org.jetbrains.kotlin.android")
+          }
+          android {
+              namespace = "com.example.wasticker"
+              compileSdk = 34
+              defaultConfig {
+                  applicationId = "com.stickeratolyesi.app"
+                  minSdk = 24
+                  targetSdk = 34
+                  versionCode = 1
+                  versionName = "1.0"
+              }
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+              kotlinOptions { jvmTarget = "17" }
+          }
+          WA_EOF
+          mkdir -p app/src/main
+          cat > app/src/main/AndroidManifest.xml <<'WA_EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <queries>
+                  <package android:name="com.whatsapp" />
+                  <package android:name="com.whatsapp.w4b" />
+                  <intent><action android:name="android.media.action.IMAGE_CAPTURE" /></intent>
+                  <intent><action android:name="android.media.action.VIDEO_CAPTURE" /></intent>
+              </queries>
+              <application
+                  android:icon="@drawable/ic_launcher"
+                  android:label="Maqa WA_Sticker"
+                  android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar">
+                  <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTop">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                      <intent-filter>
+                          <action android:name="android.intent.action.VIEW" />
+                          <category android:name="android.intent.category.DEFAULT" />
+                          <category android:name="android.intent.category.BROWSABLE" />
+                          <data android:scheme="content" />
+                          <data android:scheme="file" />
+                          <data android:mimeType="application/octet-stream" />
+                          <data android:mimeType="application/zip" />
+                          <data android:mimeType="application/x-zip-compressed" />
+                      </intent-filter>
+                      <intent-filter>
+                          <action android:name="android.intent.action.VIEW" />
+                          <category android:name="android.intent.category.DEFAULT" />
+                          <category android:name="android.intent.category.BROWSABLE" />
+                          <data android:scheme="content" />
+                          <data android:scheme="file" />
+                          <data android:host="*" />
+                          <data android:mimeType="*/*" />
+                          <data android:pathPattern=".*\\.wastickers" />
+                          <data android:pathPattern=".*\\..*\\.wastickers" />
+                          <data android:pathPattern=".*\\..*\\..*\\.wastickers" />
+                      </intent-filter>
+                      <intent-filter>
+                          <action android:name="android.intent.action.SEND" />
+                          <action android:name="android.intent.action.SEND_MULTIPLE" />
+                          <category android:name="android.intent.category.DEFAULT" />
+                          <data android:mimeType="*/*" />
+                      </intent-filter>
+                  </activity>
+                  <provider
+                      android:name=".StickerContentProvider"
+                      android:authorities="${applicationId}.stickercontentprovider"
+                      android:enabled="true"
+                      android:exported="true"
+                      android:grantUriPermissions="true"
+                      android:readPermission="com.whatsapp.sticker.READ" />
+              </application>
+          </manifest>
+          WA_EOF
+          mkdir -p app/src/main/res/drawable
+          cat > app/src/main/res/drawable/ic_launcher.xml <<'WA_EOF'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp" android:height="108dp"
+              android:viewportWidth="108" android:viewportHeight="108">
+              <path android:fillColor="#7C3AED" android:pathData="M30,12H78A18,18 0 0 1 96,30V78A18,18 0 0 1 78,96H30A18,18 0 0 1 12,78V30A18,18 0 0 1 30,12Z"/>
+              <path android:fillColor="#FFFFFF" android:pathData="M54,30a24,24 0 1,0 0.01,0Z"/>
+              <path android:fillColor="#7C3AED" android:pathData="M45,48a4,4 0 1,0 0.01,0Z"/>
+              <path android:fillColor="#7C3AED" android:pathData="M63,48a4,4 0 1,0 0.01,0Z"/>
+              <path android:strokeColor="#7C3AED" android:strokeWidth="3.5" android:strokeLineCap="round" android:pathData="M42,60Q54,73 66,60"/>
+          </vector>
+          WA_EOF
+          mkdir -p app/src/main/assets
+          cat > app/src/main/assets/index.html <<'WA_EOF'
+          <!doctype html>
+          <html lang="tr"><head><meta charset="utf-8">
+          <meta name="viewport" content="width=device-width,initial-scale=1">
+          <title>Maqa WA_Sticker</title>
+          <style>
+          :root{--tl:#118c7e;--dk:#0b6b60;--ac:#25d366;--bg:#ece5df;--mu:#7fb0a9;--bd:#cdd9d6}
+          *{box-sizing:border-box}
+          body{margin:0 auto;max-width:520px;min-height:100vh;background:var(--bg);color:#1c2b29;font:16px/1.4 system-ui,sans-serif;padding-bottom:96px}
+          [hidden]{display:none!important}
+          .bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--tl);color:#fff}
+          .bar h1{flex:1;margin:0;font-size:22px;line-height:1.2}
+          .bar small{display:block;font-size:16px;font-weight:400;opacity:.8}
+          input,button{display:block;width:100%;margin-top:8px;padding:11px;font:inherit;color:inherit;background:#fff;border:1px solid var(--bd);border-radius:10px}
+          button{background:var(--ac);color:#fff;border:0;font-weight:700}
+          button:disabled{opacity:.4}
+          .bar button{width:auto;margin:0;padding:2px 8px;background:none;font-size:26px;line-height:1}
+          .g{background:#e3ebe9;color:#1c2b29}.d{background:#d93a35}
+          .r{display:flex;gap:8px;flex-wrap:wrap}.r>*{flex:1 1 0;min-width:0}
+          .pc{display:flex;gap:16px;align-items:center;background:#fff;padding:14px 18px;border-bottom:1px solid #ddd}
+          .pc b{display:block;color:var(--dk);font-size:20px}.pc small{color:var(--mu);font-size:17px}
+          .th{width:72px;height:72px;border-radius:8px;object-fit:cover;background:#dfe8e6;flex:none}
+          .mu{padding:24px;color:#6a7e7b}
+          .fab{position:fixed;right:14px;bottom:18px;width:auto;margin:0;padding:16px 22px;border-radius:32px;background:var(--ac);letter-spacing:.08em;box-shadow:0 4px 12px #0005;z-index:6}
+          .fab.off{opacity:.45}
+          #g{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:16px}
+          .sl{position:relative;aspect-ratio:1;border:3px dashed #4aa296;border-radius:28px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+          .sl.tr{grid-column:1/-1;width:44%;justify-self:center}.sl.tr span{font-size:12px;white-space:nowrap}
+          .sl span{white-space:nowrap;position:absolute;top:10px;left:10px;z-index:1;background:var(--dk);color:#fff;border-radius:8px;padding:3px 9px;font-size:14px;font-weight:700}
+          .sl i{font:normal 44px/1 sans-serif;color:var(--dk)}
+          .sl img{width:100%;height:100%;object-fit:contain}
+          .sl u{position:absolute;right:8px;bottom:8px;width:26px;height:26px;line-height:26px;text-align:center;text-decoration:none;border-radius:50%;background:#d93a35;color:#fff}
+          .ed{padding:12px}.card{background:#fff;border-radius:14px;padding:12px}
+          #cv{width:100%;aspect-ratio:1;border-radius:10px;touch-action:none;background:repeating-conic-gradient(#8884 0 25%,#0000 0 50%) 0/20px 20px}
+          #tl button{flex:1 1 30%;background:#fff;color:#1c2b29;border:1px solid var(--bd);font-weight:500;padding:9px 4px;font-size:14px}
+          #tl button.on{background:var(--tl);color:#fff;border-color:var(--tl)}
+          #col{flex:0 0 56px;padding:2px;height:44px}
+          input[type=range]{padding:0}
+          label{display:block;margin-top:8px;font-size:14px;color:#6a7e7b}
+          .ck input{display:inline;width:auto;margin:0 8px 0 0}
+          #dg,#tp{position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;padding:20px;background:#0007}
+          #dg .box,#tp .box{width:100%;max-width:400px;background:#fff;border-radius:14px;padding:16px}
+          #t{position:fixed;left:14px;right:14px;bottom:18px;z-index:20;padding:12px;border-radius:10px;background:#1c2b29;color:#fff;opacity:0;transition:opacity .2s;pointer-events:none}
+          #tl button{flex:1 1 22%;font-size:13px;padding:9px 2px}
+          .hint{margin:0 0 8px;color:#4b5f5c;font-size:14px}
+          .chip{background:#0004;border-radius:14px;padding:4px 12px;font-size:15px}.chip:empty{display:none}
+          .ec{position:absolute;top:8px;right:8px;z-index:1;background:#fffd;border-radius:12px;padding:2px 6px;font-size:14px}
+          .emr{display:flex;gap:6px;overflow-x:auto;margin-top:8px}
+          .emr button{flex:none;width:auto;margin:0;padding:4px 8px;font-size:22px;background:#fff;color:inherit;border:1px solid var(--bd)}
+          select{display:block;width:100%;margin-top:8px;padding:11px;font:inherit;color:inherit;background:#fff;border:1px solid var(--bd);border-radius:10px}
+          #sh{position:fixed;inset:0;z-index:9;display:flex;align-items:flex-end;background:#0007}
+          .sheet{width:100%;max-width:520px;margin:0 auto;background:#fff;border-radius:18px 18px 0 0;padding:18px 0 8px}
+          .sheet b{display:block;color:var(--tl);font-size:22px;padding:0 20px 8px}
+          .sheet button{margin:0;border:0;border-radius:0;background:#fff;color:#1c2b29;text-align:left;font-weight:500;font-size:18px;padding:16px 20px}
+          #ss{position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;padding:20px;background:#0007}
+          #ss .box{width:100%;max-width:400px;background:#fff;border-radius:14px;padding:16px}
+          #sp{width:140px;height:140px;object-fit:contain;display:block;margin:0 auto 8px;background:#f1f1f1;border-radius:12px}
+          #lg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px}
+          .lt{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:12px;border:3px solid transparent}.lt.on{border-color:var(--ac)}
+          </style></head><body>
+          <div id="s1">
+            <div class="bar"><h1>MAQA WA_STICKER</h1><button id="imp" style="font-size:14px;border:1px solid #fff9;border-radius:8px;padding:8px 10px">İÇE AKTAR</button></div>
+            <div id="pl"></div><p class="mu" id="e0" hidden>Henüz paket yok. Aşağıdan yeni bir paket oluştur.</p>
+            <button class="fab" id="nf">+ YENİ PAKET OLUŞTUR</button>
+          </div>
+          <div id="s2" hidden>
+            <div class="bar"><button onclick="history.back()">←</button><h1><span id="pt"></span><small id="pa"></small></h1><button id="mn">⋮</button></div>
+            <div id="g"></div>
+            <button class="fab" id="wa">WHATSAPP'A EKLE</button>
+          </div>
+          <div id="s3" hidden>
+            <div class="bar"><button onclick="history.back()">←</button><h1>Sticker oluştur</h1><span id="qc" class="chip"></span></div>
+            <div class="ed"><div class="card">
+              <p id="hint" class="hint"></p>
+              <canvas id="cv" width="512" height="512"></canvas>
+              <div class="r" id="tl">
+                <button id="bd">⟳ Döndür</button><button id="ba">Tümünü seç</button><button id="bm">Akıllı seçim</button>
+                <button data-t="lasso" class="on">Serbest elle</button><button data-t="rect">Kare</button><button data-t="ell">Daire</button><button data-t="poly">Çokgen</button>
+                <button data-t="mv">Kaydır</button><button data-t="er">Sil</button><button data-t="rs">Geri getir</button><button data-t="dr">Çiz</button><button data-t="tx">Yazı</button>
+              </div>
+              <label>Akıllı seçim hassasiyeti<input id="tol" type="range" min="5" max="100" value="35"></label>
+              <input id="f" type="file" accept="image/*,video/*" multiple hidden>
+              <label>Yakınlaştır (iki parmakla da olur)<input id="z" type="range" min="20" max="600" step="any" value="100"></label>
+              <label>Fırça / yazı boyu<input id="bs" type="range" min="4" max="80" value="20"></label>
+              <div class="r"><input id="col" type="color" value="#ffffff" aria-label="Renk"><input id="tx" placeholder="Yazı"></div>
+              <select id="ff" aria-label="Yazı tipi"><option value="sans-serif">Yazı tipi: Düz</option><option value="serif">Serif</option><option value="monospace">Daktilo</option><option value="cursive">El yazısı</option><option value="Impact,sans-serif">Kalın</option></select>
+              <div id="sndrow" hidden><label>Ses<select id="snd"><option value="vid">Videonun sesi</option><option value="file">Ses dosyası seç</option><option value="off">Sessiz</option></select></label><input id="af" type="file" accept="audio/*" hidden></div>
+              <div id="opt"><input id="em" value="😀" aria-label="Emoji (en fazla 3)"><div id="emr" class="emr"></div></div>
+              <div class="r"><button id="rst" class="g">Sıfırla</button><button id="skip" class="g" hidden>Atla</button><button id="add">Pakete ekle</button></div>
+            </div></div>
+          </div>
+          <div id="s4" hidden>
+            <div class="bar"><button onclick="history.back()">←</button><h1>Sticker Kütüphanesi</h1></div>
+            <div id="lg"></div>
+            <button class="fab" id="la">SEÇİLENLERİ EKLE</button>
+          </div>
+          <div id="sh" hidden><div class="sheet"><b>Görüntü seç</b>
+            <button data-h="camera" id="hc">Fotoğraf çek</button><button data-h="gallery">Galeriyi aç</button><button data-h="file">Dosya seç</button><button data-h="lib">Sticker Kütüphanesi</button><button data-h="text" id="ht">Sadece metin</button></div></div>
+          <div id="ss" hidden><div class="box"><img id="sp" alt="">
+            <input id="se" placeholder="Emoji (en fazla 3)">
+            <button id="sk">Emojiyi kaydet</button><button id="sa" class="g">▶ Sesi çal</button><button id="sv" class="g">Sesli video kaydet</button>
+            <button id="sd" class="d">Sil</button><button id="sx" class="g">Kapat</button></div></div>
+          <div id="dg" hidden><div class="box"><b id="dgt"></b>
+            <input id="dn" placeholder="Paket adı" maxlength="60"><input id="da" placeholder="Yapımcı adı" maxlength="60">
+            <div class="r"><button id="dx" class="g">İptal</button><button id="dok">Kaydet</button></div>
+            <button id="dexp" class="g" hidden>Dışa aktar (yedekle)</button><button id="ddel" class="d" hidden>Paketi sil</button></div></div>
+          <div id="tp" hidden><div class="box"><b>Paket türü seç</b><button id="t1">Sticker</button><button id="t2">Animasyonlu sticker</button><button id="tx0" class="g">İptal</button></div></div>
+          <div id="t"></div>
+          <script>
+          //MUX
+          function b64b(u){const s=atob(u.split(',')[1]),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a}
+          function cat(ps){let n=0;for(const p of ps)n+=p.length;const o=new Uint8Array(n);let k=0;for(const p of ps){o.set(p,k);k+=p.length}return o}
+          const T=s=>Uint8Array.from(s,c=>c.charCodeAt(0));
+          const L=(n,b=4)=>Uint8Array.from({length:b},(_,i)=>(n>>>(8*i))&255);
+          const ck=(t,d)=>cat([T(t),L(d.length),d,new Uint8Array(d.length&1)]);
+          function frameChunks(b){const o=[];let p=12;
+            while(p<b.length){const t=String.fromCharCode(b[p],b[p+1],b[p+2],b[p+3]),n=(b[p+4]|b[p+5]<<8|b[p+6]<<16)>>>0,e=p+8+n+(n&1);
+              if(t=='ALPH'||t=='VP8 '||t=='VP8L')o.push(b.slice(p,e));p=e}
+            return cat(o)}
+          function mux(urls,dur){
+            const fr=urls.map(u=>ck('ANMF',cat([L(0,3),L(0,3),L(511,3),L(511,3),L(dur,3),Uint8Array.of(2),frameChunks(b64b(u))])));
+            const body=cat([T('WEBP'),ck('VP8X',cat([Uint8Array.of(0x12,0,0,0),L(511,3),L(511,3)])),ck('ANIM',cat([L(0,4),L(0,2)])),...fr]);
+            return cat([T('RIFF'),L(body.length),body])}
+          function b64(u){let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)}
+          ///MUX
+          const $=i=>document.getElementById(i),A=window.Android,cv=$('cv'),cx=cv.getContext('2d');
+          const mkc=()=>Object.assign(document.createElement('canvas'),{width:512,height:512});
+          const mk=mkc(),ov=mkc(),mx=mk.getContext('2d'),ox=ov.getContext('2d');
+          let src=null,vid=null,srcFile=null,tool='lasso',px=0,py=0,rot=0,pts=[],sp=null,last=null,PK=[],sel=null,dtap=0,pinch=null,lock=false;
+          let ed='s',dm='new',nt=false,textOnly=false,Q=[],qi=0,ssI=0;const ptrs=new Map(),LS=new Set();
+          try{sel=localStorage.sel}catch(e){}
+          const P=()=>PK.find(x=>x.id==sel),ia=(q,s)=>!!(s.anim??q.animated),tu=p=>'/p/'+p.id+'/tray.png?v='+p.version;
+          const HINT={lasso:'Sticker alanını seçmek için parmağınla çevresini çiz. İnce iş için iki parmakla yakınlaştır.',rect:'Sürükleyerek dikdörtgen bir alan seç.',ell:'Sürükleyerek yuvarlak bir alan seç.',poly:'Köşelere dokun. İlk noktaya tekrar dokununca şekil kapanır.',mv:'Görseli sürükleyerek kaydır.',er:'Silmek istediğin yerleri boya.',rs:'Yanlışlıkla silinen yerleri geri boya.',dr:'Parmağınla çiz.',tx:'Yazıyı yaz, sonra tuvale dokun.'};
+          function toast(m){const t=$('t');t.textContent=m;t.style.opacity=1;clearTimeout(t.h);t.h=setTimeout(()=>t.style.opacity=0,3200)}
+          function selAll(){mx.globalCompositeOperation='source-over';mx.clearRect(0,0,512,512);mx.fillStyle='#fff';mx.fillRect(0,0,512,512)}
+          function reset(){selAll();ox.clearRect(0,0,512,512);px=py=0;rot=0;$('z').value=100}
+          function drawSrc(c,s0){
+            const w=s0.videoWidth||s0.naturalWidth||s0.width,h=s0.videoHeight||s0.naturalHeight||s0.height,o=rot%2,
+              s=Math.min(512/(o?h:w),512/(o?w:h))*$('z').value/100;
+            c.save();c.translate(256+px,256+py);c.rotate(rot*Math.PI/2);c.drawImage(s0,-w*s/2,-h*s/2,w*s,h*s);c.restore()}
+          function comp(c){c.clearRect(0,0,512,512);if(src)drawSrc(c,src);c.globalCompositeOperation='destination-in';c.drawImage(mk,0,0);c.globalCompositeOperation='source-over';c.drawImage(ov,0,0)}
+          const dd=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+          const shape=(c,a,b)=>{const x=Math.min(a[0],b[0]),y=Math.min(a[1],b[1]),w=Math.abs(a[0]-b[0]),h=Math.abs(a[1]-b[1]);if(tool=='rect')c.rect(x,y,w,h);else c.ellipse(x+w/2,y+h/2,Math.max(w/2,1),Math.max(h/2,1),0,0,7)};
+          const pathOf=c=>{pts.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath()};
+          function keep(fn){mx.globalCompositeOperation='destination-in';mx.fillStyle='#fff';mx.beginPath();fn(mx);mx.fill();mx.globalCompositeOperation='source-over'}
+          function loop(){comp(cx);cx.lineWidth=4;cx.strokeStyle='#22c55e';cx.setLineDash([10,8]);
+            if((tool=='lasso'||tool=='poly')&&pts.length>1){cx.beginPath();pts.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.stroke()}
+            if(tool=='poly'){cx.fillStyle='#22c55e';pts.forEach(p=>cx.fillRect(p[0]-5,p[1]-5,10,10))}
+            if((tool=='rect'||tool=='ell')&&sp&&last){cx.beginPath();shape(cx,sp,last);cx.stroke()}
+            cx.setLineDash([]);requestAnimationFrame(loop)}
+          function pos(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*512/r.width,(e.clientY-r.top)*512/r.height]}
+          function stroke(a,b){const c=tool=='dr'?ox:mx;c.lineCap=c.lineJoin='round';c.lineWidth=$('bs').value;c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);
+            c.globalCompositeOperation=tool=='er'?'destination-out':'source-over';c.strokeStyle=tool=='rs'?'#fff':tool=='er'?'#000':$('col').value;c.stroke();c.globalCompositeOperation='source-over'}
+          function putText(p){const t=$('tx').value;if(!t)return toast('Önce yazıyı yaz');
+            ox.font='bold '+$('bs').value*3+'px '+$('ff').value;ox.textAlign='center';ox.textBaseline='middle';ox.lineWidth=$('bs').value/2;ox.lineJoin='round';ox.strokeStyle='#000';ox.fillStyle=$('col').value;
+            ox.strokeText(t,p[0],p[1],480);ox.fillText(t,p[0],p[1],480)}
+          function begin(p){
+            if(tool=='lasso')pts=[p];
+            else if(tool=='rect'||tool=='ell')sp=p;
+            else if(tool=='poly'){if(pts.length>2&&dd(pts[0],p)<28){keep(pathOf);pts=[]}else pts.push(p);last=null}
+            else if(tool=='tx')putText(p);
+            else if(tool!='mv')stroke(p,p)}
+          function end(){
+            if(tool=='lasso'&&pts.length>2)keep(pathOf);
+            if((tool=='rect'||tool=='ell')&&sp&&last&&dd(sp,last)>6)keep(c=>shape(c,sp,last));
+            if(tool=='lasso')pts=[];sp=null;last=null}
+          cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,pos(e));
+            if(ptrs.size==2){const[a,b]=[...ptrs.values()];pinch={d:dd(a,b),m:[(a[0]+b[0])/2,(a[1]+b[1])/2]};pts=[];sp=null;last=null;lock=true;return}
+            if(ptrs.size>2||lock)return;last=pos(e);begin(last)};
+          cv.onpointermove=e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,pos(e));
+            if(ptrs.size>=2){if(!pinch)return;const[a,b]=[...ptrs.values()],d=dd(a,b),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];
+              const z0=+$('z').value,z=Math.min(600,Math.max(20,z0*d/pinch.d)),r=z/z0,cx0=256+px,cy0=256+py;
+              px=pinch.m[0]-(pinch.m[0]-cx0)*r+(m[0]-pinch.m[0])-256;py=pinch.m[1]-(pinch.m[1]-cy0)*r+(m[1]-pinch.m[1])-256;
+              $('z').value=z;pinch={d,m};return}
+            if(lock||!last)return;const p=pos(e);
+            if(tool=='mv'){px+=p[0]-last[0];py+=p[1]-last[1]}
+            else if(tool=='lasso')pts.push(p);
+            else if(tool=='dr'||tool=='er'||tool=='rs')stroke(last,p);
+            last=p};
+          cv.onpointerup=cv.onpointercancel=e=>{const had=ptrs.size;ptrs.delete(e.pointerId);
+            if(had>=2){pinch=null;if(!ptrs.size)lock=false;return}
+            if(lock){if(!ptrs.size)lock=false;return}
+            end()};
+          function setTool(t){tool=t;pts=[];sp=null;last=null;document.querySelectorAll('#tl button[data-t]').forEach(x=>x.classList.toggle('on',x.dataset.t==t));$('hint').textContent=HINT[t]}
+          document.querySelectorAll('#tl button[data-t]').forEach(b=>b.onclick=()=>setTool(b.dataset.t));
+          $('bd').onclick=()=>{rot=(rot+1)%4};$('ba').onclick=selAll;$('rst').onclick=reset;
+          $('bm').onclick=function(){
+            if(!src)return toast('Önce görsel seç');
+            const t=mkc(),c=t.getContext('2d');drawSrc(c,src);
+            const d=c.getImageData(0,0,512,512).data,m=mx.getImageData(0,0,512,512),M=m.data,tol=$('tol').value*3,seen=new Uint8Array(262144),stack=[];
+            for(const[x0,y0]of[[0,0],[511,0],[0,511],[511,511]]){
+              const k0=y0*512+x0,s0=k0*4;if(seen[k0])continue;seen[k0]=1;stack.push(k0);
+              while(stack.length){const k=stack.pop(),x=k%512,y=(k-x)/512;M[k*4+3]=0;
+                for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>511||ny>511)continue;
+                  const nk=ny*512+nx;if(seen[nk])continue;const i=nk*4;
+                  if(d[i+3]<16||Math.abs(d[i]-d[s0])+Math.abs(d[i+1]-d[s0+1])+Math.abs(d[i+2]-d[s0+2])<=tol){seen[nk]=1;stack.push(nk)}}}}
+            mx.putImageData(m,0,0);toast('Arka plan silindi')};
+          function qlabel(){$('qc').textContent=Q.length>1?(qi+1)+' / '+Q.length:'';$('skip').hidden=Q.length<2}
+          function loadFile(f){
+            if(vid)vid.pause();vid=null;src=null;srcFile=f;reset();const u=URL.createObjectURL(f);
+            if(f.type.startsWith('video')){const v=document.createElement('video');v.muted=v.loop=v.playsInline=true;v.onloadeddata=()=>{src=vid=v;v.play()};v.src=u}
+            else{const i=new Image();i.onload=()=>{src=i};i.src=u}
+            qlabel()}
+          function next(){qi++;if(qi<Q.length)loadFile(Q[qi]);else{Q=[];qi=0;history.back()}}
+          $('skip').onclick=next;
+          $('f').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;
+            const p=P(),room=Math.max(1,MAX-(p?p.stickers.length:0));Q=ed=='t'?[fs[0]]:fs.slice(0,room);qi=0;textOnly=false;loadFile(Q[0])};
+          $('snd').onchange=()=>{if($('snd').value=='file'){A.mode('audio',false);$('af').click()}};
+          function snap(){const c=mkc();comp(c.getContext('2d'));return c}
+          function enc(c){let q=.9,u;do{u=c.toDataURL('image/webp',q);q-=.1}while(u.length*.75>95000&&q>.05);return u.split(',')[1]}
+          function tray(c){const t=document.createElement('canvas');t.width=t.height=96;t.getContext('2d').drawImage(c,0,0,96,96);return t.toDataURL('image/png').split(',')[1]}
+          async function anim(){
+            const v=vid,n=Math.floor(Math.min(v.duration,3)*10);if(n<2)return null;
+            v.pause();const fr=[];
+            for(let i=0;i<n;i++){await new Promise(r=>{v.onseeked=r;v.currentTime=i/10+.01});fr.push(snap())}
+            v.currentTime=.01;v.play();
+            for(const st of[1,2,3])for(const q of[.6,.45,.3,.2]){
+              const o=mux(fr.filter((_,i)=>i%st==0).map(c=>c.toDataURL('image/webp',q)),100*st);
+              if(o.length<=490000)return{bytes:o,dur:Math.ceil(n/st)*100*st}}
+            return null}
+          function wav(buf,sec){const sr=22050,n=Math.floor(sec*sr),ch=buf.numberOfChannels,o=new DataView(new ArrayBuffer(44+n*2)),w=(i,s)=>[...s].forEach((c,k)=>o.setUint8(i+k,c.charCodeAt(0)));
+            w(0,'RIFF');o.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');o.setUint32(16,16,true);o.setUint16(20,1,true);o.setUint16(22,1,true);o.setUint32(24,sr,true);o.setUint32(28,sr*2,true);o.setUint16(32,2,true);o.setUint16(34,16,true);w(36,'data');o.setUint32(40,n*2,true);
+            const dt=[];for(let c=0;c<ch;c++)dt.push(buf.getChannelData(c));
+            for(let i=0;i<n;i++){const t=i*buf.sampleRate/sr,j=Math.floor(t),f=t-j;let s=0;for(let c=0;c<ch;c++)s+=(dt[c][j]||0)*(1-f)+(dt[c][j+1]||0)*f;s/=ch;o.setInt16(44+i*2,Math.max(-1,Math.min(1,s))*32767,true)}
+            return b64(new Uint8Array(o.buffer))}
+          async function sound(dur){
+            const m=$('snd').value;if(m=='off')return'';
+            try{const f=m=='file'?$('af').files[0]:srcFile;if(!f)return'';
+              const ac=new(window.AudioContext||webkitAudioContext)(),buf=await ac.decodeAudioData(await f.arrayBuffer());ac.close();
+              return wav(buf,Math.min(dur/1000,buf.duration))}
+            catch(e){toast('Ses alınamadı, sessiz eklendi');return''}}
+          const EM=['😀','😂','😍','😘','😎','🥳','😭','😡','🤔','👍','👎','🙏','🔥','💯','❤️','💔','🎉','😴','🤣','😅','🥺','😱','🙄','😜'];
+          function emv(v,raw){const a=[...new Intl.Segmenter().segment(v)].map(s=>s.segment).filter(s=>/\p{Extended_Pictographic}/u.test(s)).slice(0,3);return raw?a.join(''):(a.join(',')||'😀')}
+          EM.forEach(e=>{const b=document.createElement('button');b.textContent=e;b.onclick=()=>{$('em').value=emv($('em').value+e,true)};$('emr').append(b)});
+          $('add').onclick=async()=>{
+            const p=P();if(!A||!p)return toast('Sadece APK içinde çalışır');
+            const an=ed=='s'&&!!p.animated;
+            if(!src&&!textOnly)return toast('Önce görsel veya video seç');
+            if(an&&!vid)return toast('Animasyonlu paket için video seç');
+            $('add').disabled=true;toast('Hazırlanıyor…');await new Promise(r=>setTimeout(r,60));
+            try{
+              const c=snap();
+              if(ed=='t'){A.setTray(p.id,tray(c));load();history.back();return}
+              let b,au='',dur=0;
+              if(an){const o=await anim();if(!o)return toast('Video 500 KB altına inmedi: daha kısa veya sade bir video dene');b=b64(o.bytes);dur=o.dur;au=await sound(dur)}
+              else b=enc(c);
+              const r=A.addSticker(p.id,b,emv($('em').value),tray(c),an,au,dur);
+              if(r!='ok')return toast(r);
+              load();toast(au?'Eklendi (sesli)':'Eklendi');next()
+            }finally{$('add').disabled=false}};
+          async function exportVideo(p,s){
+            if(!window.ImageDecoder||!window.MediaRecorder)return toast('Bu cihaz video üretimini desteklemiyor');
+            toast('Video hazırlanıyor…');
+            const dec=new ImageDecoder({data:await(await fetch('/p/'+p.id+'/'+s.file)).arrayBuffer(),type:'image/webp'});await dec.tracks.ready;
+            const nF=dec.tracks.selectedTrack.frameCount,fr=[];let tot=0;
+            for(let i=0;i<nF;i++){const r=await dec.decode({frameIndex:i}),d=(r.image.duration||100000)/1000;fr.push({b:await createImageBitmap(r.image),d});tot+=d;r.image.close()}
+            const ac=new AudioContext(),buf=await ac.decodeAudioData(b64b('data:,'+A.getAudio(p.id,s.file)).buffer),dest=ac.createMediaStreamDestination(),bs=ac.createBufferSource();
+            bs.buffer=buf;bs.connect(dest);
+            const c=mkc(),g=c.getContext('2d'),stream=new MediaStream([...c.captureStream(30).getVideoTracks(),...dest.stream.getAudioTracks()]);
+            const mt=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+            if(!mt)return toast('Bu cihaz video kaydını desteklemiyor');
+            const rec=new MediaRecorder(stream,{mimeType:mt}),ch=[],done=new Promise(r=>rec.onstop=r),T=Math.max(buf.duration*1000,tot);
+            rec.ondataavailable=e=>{if(e.data.size)ch.push(e.data)};
+            await ac.resume();rec.start();bs.start();const t0=performance.now();
+            await new Promise(r=>{(function f(){const t=performance.now()-t0;let m=t%tot,k=0;while(k<fr.length-1&&m>=fr[k].d){m-=fr[k].d;k++}
+              g.fillStyle='#fff';g.fillRect(0,0,512,512);g.drawImage(fr[k].b,0,0,512,512);if(t<T)requestAnimationFrame(f);else r()})()});
+            rec.stop();await done;ac.close();
+            const bl=new Blob(ch,{type:mt.split(';')[0]});
+            A.saveVideo(b64(new Uint8Array(await bl.arrayBuffer())),bl.type,'MaqaWA_'+Date.now())}
+          const go=h=>location.hash=h;
+          function route(){const h=location.hash.slice(1);$('s1').hidden=h!=='';$('s2').hidden=h!=='pack';$('s3').hidden=h!=='edit';$('s4').hidden=h!=='lib';if(h==='lib')showLib();scrollTo(0,0)}
+          window.onhashchange=route;
+          function slot(label,url,tap,emo,cls){
+            const d=document.createElement('div'),b=document.createElement('span');d.className='sl'+(cls?' '+cls:'');b.textContent=label;d.append(b);
+            if(url){const m=new Image();m.src=url;d.append(m)}else{const x=document.createElement('i');x.textContent='+';d.append(x)}
+            if(emo){const e=document.createElement('div');e.className='ec';e.textContent=emo.split(',').join('');d.append(e)}
+            d.onclick=tap;return d}
+          function renderList(){
+            const l=$('pl');l.replaceChildren();$('e0').hidden=PK.length>0;
+            PK.forEach(p=>{
+              const c=document.createElement('div'),m=p.tray?new Image():document.createElement('div'),w=document.createElement('div'),n=document.createElement('b'),a=document.createElement('small');
+              c.className='pc';m.className='th';if(p.tray)m.src=tu(p);
+              n.textContent=p.name;a.textContent=p.author+' · '+p.stickers.length+'/30 · '+(p.animated?'Animasyonlu':'Sticker');w.append(n,a);c.append(m,w);
+              c.onclick=()=>{sel=p.id;try{localStorage.sel=sel}catch(e){}showPack();go('pack')};l.append(c)})}
+          function showPack(){
+            const p=P();if(!p)return;
+            $('pt').textContent=p.name;$('pa').textContent=p.author+' · '+(p.animated?'Animasyonlu':'Sticker');
+            const g=$('g');g.replaceChildren();
+            g.append(slot('Paket simgesi',p.tray&&tu(p),()=>openEd('t','gallery'),null,'tr'));
+            for(let i=0;i<MAX;i++){const s=p.stickers[i];
+              g.append(slot((s&&s.audio?'♪ ':s&&ia(p,s)?'▶ ':'')+(i+1),s&&'/p/'+p.id+'/'+s.file,s?()=>openSS(i):openSheet,s&&s.emoji))}
+            $('wa').classList.toggle('off',![false,true].some(a=>p.stickers.filter(s=>ia(p,s)==a).length>=3))}
+          function load(){
+            PK=JSON.parse(A.packs());if(!P())sel=null;
+            try{localStorage.sel=sel||''}catch(e){}
+            renderList();showPack();route()}
+          function openSheet(){const p=P();$('hc').textContent=p.animated?'Video çek':'Fotoğraf çek';$('ht').hidden=!!p.animated;$('sh').hidden=false}
+          document.querySelectorAll('#sh button[data-h]').forEach(b=>b.onclick=()=>{$('sh').hidden=true;const h=b.dataset.h;if(h=='lib')go('lib');else openEd('s',h)});
+          $('sh').onclick=e=>{if(e.target==$('sh'))$('sh').hidden=true};
+          function openEd(m,h){
+            ed=m;textOnly=h=='text';const p=P(),an=!!(p&&p.animated&&m=='s');
+            $('add').textContent=m=='t'?'Simge yap':'Pakete ekle';$('opt').hidden=m=='t';$('sndrow').hidden=!an;
+            if(vid)vid.pause();vid=src=srcFile=null;Q=[];qi=0;qlabel();reset();go('edit');
+            if(textOnly){setTool('tx');$('tx').focus()}
+            else{setTool('lasso');A.mode(m=='t'?'gallery':h,m=='t'?false:an);$('f').click()}}
+          function showLib(){
+            const p=P(),g=$('lg');g.replaceChildren();LS.clear();updLib();if(!p)return;
+            PK.forEach(q=>q.stickers.forEach(s=>{if(ia(q,s)!=!!p.animated)return;
+              const m=new Image();m.src='/p/'+q.id+'/'+s.file;m.className='lt';
+              m.onclick=()=>{const k=q.id+'/'+s.file;LS.has(k)?LS.delete(k):LS.add(k);m.classList.toggle('on');updLib()};g.append(m)}))}
+          function updLib(){$('la').textContent='SEÇİLENLERİ EKLE ('+LS.size+')'}
+          $('la').onclick=()=>{const p=P();let n=0;for(const k of LS){const[i,f]=k.split('/');if(A.copySticker(i,f,p.id)=='ok')n++}load();history.back();toast(n+' sticker eklendi')};
+          function openSS(i){ssI=i;const p=P(),s=p.stickers[i];$('sp').src='/p/'+p.id+'/'+s.file;$('se').value=emv(s.emoji.split(',').join(''),true);$('sa').hidden=$('sv').hidden=!s.audio;$('ss').hidden=false}
+          $('sx').onclick=()=>$('ss').hidden=true;
+          $('sd').onclick=()=>{A.remove(P().id,ssI);$('ss').hidden=true;load()};
+          $('sk').onclick=()=>{A.setEmoji(P().id,ssI,emv($('se').value));$('ss').hidden=true;load()};
+          $('sa').onclick=()=>{const p=P(),d=A.getAudio(p.id,p.stickers[ssI].file);if(d)new Audio('data:audio/wav;base64,'+d).play()};
+          $('sv').onclick=()=>{const p=P(),s=p.stickers[ssI];$('ss').hidden=true;exportVideo(p,s).catch(e=>toast('Video oluşturulamadı'))};
+          function dlg(m){
+            dm=m;const p=P();$('dgt').textContent=m=='new'?(nt?'Yeni animasyonlu paket':'Yeni sticker paketi'):'Paketi düzenle';
+            $('dn').value=m=='new'?'':p.name;$('da').value=m=='new'?(localStorage.au||''):p.author;$('ddel').hidden=$('dexp').hidden=m=='new';$('dg').hidden=false}
+          $('nf').onclick=()=>A?$('tp').hidden=false:toast('Sadece APK içinde çalışır');
+          $('tx0').onclick=()=>$('tp').hidden=true;
+          $('t1').onclick=()=>{nt=false;$('tp').hidden=true;dlg('new')};
+          $('t2').onclick=()=>{nt=true;$('tp').hidden=true;dlg('new')};
+          $('mn').onclick=()=>dlg('edit');
+          $('dx').onclick=()=>$('dg').hidden=true;
+          $('dok').onclick=()=>{
+            const n=$('dn').value,a=$('da').value;try{localStorage.au=a}catch(e){}
+            $('dg').hidden=true;
+            if(dm=='new'){sel=A.newPack(n,a,nt);load();go('pack')}else{A.edit(sel,n,a);load()}};
+          $('ddel').onclick=()=>{
+            if(Date.now()-dtap>3000){dtap=Date.now();$('ddel').textContent='Emin misin? Tekrar bas';setTimeout(()=>$('ddel').textContent='Paketi sil',3000);return}
+            A.deletePack(sel);dtap=0;$('ddel').textContent='Paketi sil';$('dg').hidden=true;sel=null;load();history.back()};
+          $('dexp').onclick=()=>{$('dg').hidden=true;A.exportPack(sel)};
+          $('imp').onclick=()=>A?A.importPacks():toast('Sadece APK içinde çalışır');
+          $('wa').onclick=()=>{
+            const p=P();if(!p||!A)return;const r=A.publish(p.id);
+            if(r=='ok')return;
+            toast(r.startsWith('ok:')?r.slice(3)+' sticker dışarıda kaldı: sabit ve video türlerinden her biri için en az 3 gerekli':r)};
+          window.onNative=()=>{load();const m=A.pending();if(m)toast(m)};
+          const MAX=30;
+          reset();loop();setTool('lasso');if(A)onNative();route();
+          </script></body></html>
+          WA_EOF
+          mkdir -p app/src/main/java/com/example/wasticker
+          cat > app/src/main/java/com/example/wasticker/MainActivity.kt <<'WA_EOF'
+          package com.example.wasticker
+
+          import android.annotation.SuppressLint
+          import android.app.Activity
+          import android.content.ActivityNotFoundException
+          import android.content.ClipData
+          import android.content.ContentValues
+          import android.content.Intent
+          import android.graphics.Bitmap
+          import android.graphics.BitmapFactory
+          import android.net.Uri
+          import android.os.Build
+          import android.os.Bundle
+          import android.os.Environment
+          import android.provider.MediaStore
+          import android.util.Base64
+          import android.webkit.*
+          import android.widget.Toast
+          import org.json.JSONArray
+          import org.json.JSONObject
+          import java.io.File
+          import java.util.zip.ZipEntry
+          import java.util.zip.ZipInputStream
+          import java.util.zip.ZipOutputStream
+
+          class MainActivity : Activity() {
+              private lateinit var web: WebView
+              private var fileCb: ValueCallback<Array<Uri>>? = null
+              private val queue = ArrayDeque<Part>()
+              private var pickMode = "file"
+              private var pickAnim = false
+              private var camUri: Uri? = null
+              private var exportId: String? = null
+              private var pendingMsg = ""
+
+              @SuppressLint("SetJavaScriptEnabled")
+              override fun onCreate(b: Bundle?) {
+                  super.onCreate(b)
+                  web = WebView(this)
+                  setContentView(web)
+                  web.settings.javaScriptEnabled = true
+                  web.settings.domStorageEnabled = true
+                  web.settings.mediaPlaybackRequiresUserGesture = false
+                  web.addJavascriptInterface(Bridge(), "Android")
+                  web.webViewClient = object : WebViewClient() {
+                      override fun shouldInterceptRequest(v: WebView, r: WebResourceRequest): WebResourceResponse? {
+                          val path = r.url.path ?: return null
+                          return try {
+                              when {
+                                  path.startsWith("/p/") -> Store.safe(this@MainActivity, path.removePrefix("/p/"))?.let {
+                                      WebResourceResponse(if (it.name.endsWith(".png")) "image/png" else "image/webp", null, it.inputStream())
+                                  }
+                                  path == "/index.html" -> WebResourceResponse("text/html", "utf-8", assets.open("index.html"))
+                                  else -> null
+                              }
+                          } catch (e: Exception) { null }
+                      }
+                  }
+                  web.webChromeClient = object : WebChromeClient() {
+                      override fun onShowFileChooser(w: WebView, cb: ValueCallback<Array<Uri>>, p: FileChooserParams): Boolean {
+                          fileCb?.onReceiveValue(null)
+                          fileCb = cb
+                          val multi = p.mode == WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE
+                          when (pickMode) {
+                              "camera" -> capture(pickAnim)
+                              "gallery" -> if (Build.VERSION.SDK_INT >= 33) {
+                                  val i = Intent(MediaStore.ACTION_PICK_IMAGES).setType(if (pickAnim) "video/*" else "image/*")
+                                  if (multi) i.putExtra(MediaStore.EXTRA_PICK_IMAGES_MAX, minOf(30, MediaStore.getPickImagesMaxLimit()))
+                                  startActivityForResult(i, 1)
+                              } else startActivityForResult(content(if (pickAnim) "video/*" else "image/*", multi), 1)
+                              "audio" -> startActivityForResult(content("audio/*", false), 1)
+                              else -> startActivityForResult(
+                                  content("*/*", multi).putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("image/*", "video/*")), 1)
+                          }
+                          return true
+                      }
+                  }
+                  web.loadUrl("https://app.local/index.html")
+                  handleIntent(intent)
+              }
+
+              private fun content(type: String, multi: Boolean) = Intent(Intent.ACTION_GET_CONTENT).setType(type)
+                  .addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_ALLOW_MULTIPLE, multi)
+
+              /** Kamera: sabit paket için fotoğraf, animasyonlu paket için video. */
+              private fun capture(video: Boolean) {
+                  val name = if (video) "cam.mp4" else "cam.jpg"
+                  File(cacheDir, name).delete()
+                  val u = Uri.parse("content://" + Store.authority(this) + "/camera/" + name)
+                  camUri = u
+                  val i = Intent(if (video) MediaStore.ACTION_VIDEO_CAPTURE else MediaStore.ACTION_IMAGE_CAPTURE)
+                      .putExtra(MediaStore.EXTRA_OUTPUT, u)
+                      .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                  i.clipData = ClipData.newRawUri("", u)
+                  try {
+                      startActivityForResult(i, 5)
+                  } catch (e: ActivityNotFoundException) {
+                      fileCb?.onReceiveValue(null)
+                      fileCb = null
+                      Toast.makeText(this, "Kamera uygulaması bulunamadı.", Toast.LENGTH_LONG).show()
+                  }
+              }
+
+              @Deprecated("Deprecated in Java")
+              override fun onBackPressed() { if (web.canGoBack()) web.goBack() else super.onBackPressed() }
+
+              override fun onNewIntent(i: Intent) {
+                  super.onNewIntent(i)
+                  setIntent(i)
+                  handleIntent(i)
+              }
+
+              @Suppress("DEPRECATION")
+              private fun handleIntent(i: Intent?) {
+                  if (i == null) return
+                  val uris = ArrayList<Uri>()
+                  when (i.action) {
+                      Intent.ACTION_VIEW -> i.data?.let { uris.add(it) }
+                      Intent.ACTION_SEND -> i.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)?.let { uris.add(it) }
+                      Intent.ACTION_SEND_MULTIPLE -> i.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM)?.let { uris.addAll(it) }
+                  }
+                  if (uris.isEmpty()) return
+                  i.action = null
+                  importList(uris)
+              }
+
+              @Deprecated("Deprecated in Java")
+              override fun onActivityResult(r: Int, c: Int, d: Intent?) {
+                  when (r) {
+                      1 -> {
+                          fileCb?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(c, d))
+                          fileCb = null
+                      }
+                      5 -> {
+                          val u = camUri
+                          fileCb?.onReceiveValue(if (c == RESULT_OK && u != null) arrayOf(u) else null)
+                          fileCb = null
+                      }
+                      3 -> if (c == RESULT_OK) exportTo(d?.data)
+                      4 -> if (c == RESULT_OK && d != null) importUris(d)
+                      2 -> {
+                          val err = d?.getStringExtra("validation_error")
+                          if (err != null) {
+                              queue.clear()
+                              Toast.makeText(this, err, Toast.LENGTH_LONG).show()
+                          } else launchNext()
+                      }
+                  }
+              }
+
+              private fun launchNext() {
+                  val p = queue.removeFirstOrNull() ?: return
+                  try {
+                      startActivityForResult(
+                          Intent("com.whatsapp.intent.action.ENABLE_STICKER_PACK")
+                              .putExtra("sticker_pack_id", p.id)
+                              .putExtra("sticker_pack_authority", Store.authority(this))
+                              .putExtra("sticker_pack_name", p.name), 2
+                      )
+                  } catch (e: ActivityNotFoundException) {
+                      queue.clear()
+                      Toast.makeText(this, "WhatsApp bulunamadı.", Toast.LENGTH_LONG).show()
+                  }
+              }
+
+              private fun msg(s: String) {
+                  pendingMsg = s
+                  runOnUiThread { web.evaluateJavascript("window.onNative&&onNative()", null) }
+              }
+
+              private fun d(id: String) = Store.dir(this, id)
+              private fun wavOf(file: String) = file.substringBeforeLast('.') + ".wav"
+
+              private fun mut(id: String, f: (JSONObject) -> String): String {
+                  val a = Store.load(this)
+                  val p = Store.find(a, id) ?: return "Paket bulunamadı"
+                  val r = f(p)
+                  if (r == "ok") { Store.touch(p); Store.save(this, a) }
+                  return r
+              }
+
+              private fun exportTo(uri: Uri?) {
+                  val id = exportId ?: return
+                  val p = Store.find(Store.load(this), id) ?: return
+                  if (uri == null) return
+                  Thread {
+                      try {
+                          contentResolver.openOutputStream(uri)?.use { os ->
+                              ZipOutputStream(os).use { z ->
+                                  fun put(n: String, b: ByteArray) { z.putNextEntry(ZipEntry(n)); z.write(b); z.closeEntry() }
+                                  put("title.txt", p.getString("name").toByteArray())
+                                  put("author.txt", p.getString("author").toByteArray())
+                                  val dir = d(id)
+                                  File(dir, "tray.png").takeIf { it.exists() }?.let { put("tray.png", it.readBytes()) }
+                                  val st = p.getJSONArray("stickers")
+                                  val meta = JSONArray()
+                                  for (i in 0 until st.length()) {
+                                      val s = st.getJSONObject(i)
+                                      val f = s.getString("file")
+                                      put("${i + 1}.webp", File(dir, f).readBytes())
+                                      File(dir, wavOf(f)).takeIf { it.exists() }?.let { put("${i + 1}.wav", it.readBytes()) }
+                                      meta.put(JSONObject().put("file", "${i + 1}.webp").put("emoji", s.getString("emoji")).put("anim", s.optBoolean("anim")))
+                                  }
+                                  put("stickers.json", meta.toString().toByteArray())
+                              }
+                          }
+                          msg("Dışa aktarıldı")
+                      } catch (e: Exception) { msg("Dışa aktarma başarısız") }
+                  }.start()
+              }
+
+              private fun isAnimWebp(b: ByteArray) = b.size > 21 && String(b, 12, 4) == "VP8X" && (b[20].toInt() and 2) != 0
+
+              private fun importUris(data: Intent) {
+                  val uris = ArrayList<Uri>()
+                  data.clipData?.let { for (i in 0 until it.itemCount) uris.add(it.getItemAt(i).uri) }
+                  if (uris.isEmpty()) data.data?.let { uris.add(it) }
+                  importList(uris)
+              }
+
+              private fun importList(uris: List<Uri>) {
+                  Thread {
+                      var ok = 0
+                      for (u in uris) {
+                          try { if (importOne(u, ok)) ok++ } catch (e: Exception) { }
+                      }
+                      msg(if (ok > 0) "$ok paket içe aktarıldı" else "Dosya okunamadı veya sticker bulunamadı")
+                  }.start()
+              }
+
+              /** .wastickers / .zip: title.txt, author.txt, png tray, webp stickers (+ varsa N.wav ses ve stickers.json). */
+              private fun importOne(u: Uri, n: Int): Boolean {
+                  val ent = LinkedHashMap<String, ByteArray>()
+                  contentResolver.openInputStream(u)?.use { ins ->
+                      ZipInputStream(ins).use { z ->
+                          var e = z.nextEntry
+                          while (e != null) {
+                              if (!e.isDirectory) ent[e.name.substringAfterLast('/')] = z.readBytes()
+                              e = z.nextEntry
+                          }
+                      }
+                  }
+                  val names = ent.keys.filter { it.endsWith(".webp", true) }
+                      .sortedWith(compareBy({ it.substringBeforeLast('.').toIntOrNull() ?: Int.MAX_VALUE }, { it }))
+                  if (names.isEmpty()) return false
+                  val emo = HashMap<String, String>()
+                  ent["stickers.json"]?.let { b ->
+                      val a = JSONArray(String(b))
+                      for (i in 0 until a.length()) emo[a.getJSONObject(i).getString("file")] = a.getJSONObject(i).getString("emoji")
+                  }
+                  val flags = names.map { isAnimWebp(ent[it]!!) }
+                  val anim = flags.count { it } * 2 > flags.size
+                  val id = "p${System.currentTimeMillis()}$n"
+                  val dir = d(id)
+                  val st = JSONArray()
+                  for ((i, nm) in names.withIndex()) {
+                      if (flags[i] != anim || st.length() >= Store.MAX) continue
+                      val b = ent[nm]!!
+                      if (b.size > (if (anim) 500_000 else 100_000)) continue
+                      val f = "s${System.currentTimeMillis()}_$i.webp"
+                      File(dir, f).writeBytes(b)
+                      val sj = JSONObject().put("file", f).put("emoji", emo[nm] ?: "😀").put("anim", anim)
+                      val wav = ent[nm.substringBeforeLast('.') + ".wav"]
+                      if (anim && wav != null) { File(dir, wavOf(f)).writeBytes(wav); sj.put("audio", true) }
+                      st.put(sj)
+                  }
+                  if (st.length() == 0) { dir.deleteRecursively(); return false }
+                  val tb = ent["tray.png"] ?: ent.entries.firstOrNull { it.key.endsWith(".png", true) }?.value
+                  val bmp = tb?.let { BitmapFactory.decodeByteArray(it, 0, it.size) }
+                  if (bmp != null) File(dir, "tray.png").outputStream().use {
+                      Bitmap.createScaledBitmap(bmp, 96, 96, true).compress(Bitmap.CompressFormat.PNG, 100, it)
+                  }
+                  val a = Store.load(this)
+                  a.put(JSONObject().put("id", id)
+                      .put("name", (ent["title.txt"]?.let { String(it).trim() } ?: "").ifEmpty { "İçe aktarılan paket" }.take(100))
+                      .put("author", (ent["author.txt"]?.let { String(it).trim() } ?: "").ifEmpty { "Ben" }.take(100))
+                      .put("animated", anim).put("version", "1").put("stickers", st))
+                  Store.save(this, a)
+                  return true
+              }
+
+              inner class Bridge {
+                  @JavascriptInterface
+                  fun mode(m: String, anim: Boolean) { pickMode = m; pickAnim = anim }
+
+                  @JavascriptInterface
+                  fun pending(): String { val m = pendingMsg; pendingMsg = ""; return m }
+
+                  @JavascriptInterface
+                  fun packs(): String {
+                      val a = Store.load(this@MainActivity)
+                      for (i in 0 until a.length()) {
+                          val p = a.getJSONObject(i)
+                          p.put("tray", File(d(p.getString("id")), "tray.png").exists())
+                      }
+                      return a.toString()
+                  }
+
+                  @JavascriptInterface
+                  fun newPack(name: String, author: String, animated: Boolean): String {
+                      val a = Store.load(this@MainActivity)
+                      val id = "p" + System.currentTimeMillis()
+                      a.put(JSONObject().put("id", id).put("name", name.trim().ifEmpty { "Paketim" }.take(100))
+                          .put("author", author.trim().ifEmpty { "Ben" }.take(100))
+                          .put("animated", animated).put("version", "1").put("stickers", JSONArray()))
+                      Store.save(this@MainActivity, a)
+                      return id
+                  }
+
+                  @JavascriptInterface
+                  fun edit(id: String, name: String, author: String): String = mut(id) {
+                      it.put("name", name.trim().ifEmpty { "Paketim" }.take(100))
+                      it.put("author", author.trim().ifEmpty { "Ben" }.take(100))
+                      "ok"
+                  }
+
+                  @JavascriptInterface
+                  fun deletePack(id: String) {
+                      val a = Store.load(this@MainActivity)
+                      for (i in 0 until a.length()) if (a.getJSONObject(i).getString("id") == id) { a.remove(i); break }
+                      Store.save(this@MainActivity, a)
+                      d(id).deleteRecursively()
+                  }
+
+                  @JavascriptInterface
+                  fun setTray(id: String, b64: String): String = mut(id) {
+                      File(d(id), "tray.png").writeBytes(Base64.decode(b64, Base64.DEFAULT))
+                      "ok"
+                  }
+
+                  @JavascriptInterface
+                  fun addSticker(id: String, b64: String, emoji: String, tray: String, anim: Boolean, audio: String, dur: Int): String = mut(id) { p ->
+                      val st = p.getJSONArray("stickers")
+                      if (st.length() >= Store.MAX) return@mut "Paket dolu (${Store.MAX})"
+                      val bytes = Base64.decode(b64, Base64.DEFAULT)
+                      if (bytes.size > (if (anim) 500_000 else 100_000)) return@mut "Dosya çok büyük"
+                      val name = "s${System.currentTimeMillis()}.webp"
+                      File(d(id), name).writeBytes(bytes)
+                      val t = File(d(id), "tray.png")
+                      if (tray.isNotEmpty() && !t.exists()) t.writeBytes(Base64.decode(tray, Base64.DEFAULT))
+                      val sj = JSONObject().put("file", name).put("emoji", emoji.trim().ifEmpty { "😀" }).put("anim", anim)
+                      if (anim && audio.isNotEmpty()) {
+                          File(d(id), wavOf(name)).writeBytes(Base64.decode(audio, Base64.DEFAULT))
+                          sj.put("audio", true).put("dur", dur)
+                      }
+                      st.put(sj)
+                      "ok"
+                  }
+
+                  @JavascriptInterface
+                  fun remove(id: String, i: Int) {
+                      mut(id) { p ->
+                          val st = p.getJSONArray("stickers")
+                          val f = st.getJSONObject(i).getString("file")
+                          File(d(id), f).delete()
+                          File(d(id), wavOf(f)).delete()
+                          st.remove(i)
+                          "ok"
+                      }
+                  }
+
+                  @JavascriptInterface
+                  fun setEmoji(id: String, i: Int, emoji: String): String = mut(id) { p ->
+                      p.getJSONArray("stickers").getJSONObject(i).put("emoji", emoji.trim().ifEmpty { "😀" })
+                      "ok"
+                  }
+
+                  /** Sticker Kütüphanesi: başka paketteki stickerı bu pakete kopyalar. */
+                  @JavascriptInterface
+                  fun copySticker(srcId: String, file: String, dstId: String): String = mut(dstId) { p ->
+                      val a = Store.load(this@MainActivity)
+                      val sp = Store.find(a, srcId) ?: return@mut "Kaynak yok"
+                      val st = p.getJSONArray("stickers")
+                      if (st.length() >= Store.MAX) return@mut "Paket dolu (${Store.MAX})"
+                      val ss = sp.getJSONArray("stickers")
+                      var j: JSONObject? = null
+                      for (i in 0 until ss.length()) if (ss.getJSONObject(i).getString("file") == file) j = ss.getJSONObject(i)
+                      val s = j ?: return@mut "Sticker yok"
+                      val isA = s.optBoolean("anim", sp.optBoolean("animated"))
+                      if (isA != p.optBoolean("animated")) return@mut "Tür uyuşmuyor"
+                      val from = Store.safe(this@MainActivity, "$srcId/$file") ?: return@mut "Dosya yok"
+                      val nf = "s${Math.abs(System.nanoTime())}c.webp"
+                      from.copyTo(File(d(dstId), nf))
+                      File(d(srcId), wavOf(file)).takeIf { it.exists() }?.copyTo(File(d(dstId), wavOf(nf)))
+                      val t = File(d(dstId), "tray.png")
+                      if (!t.exists()) File(d(srcId), "tray.png").takeIf { it.exists() }?.copyTo(t)
+                      st.put(JSONObject(s.toString()).put("file", nf).put("anim", isA))
+                      "ok"
+                  }
+
+                  @JavascriptInterface
+                  fun getAudio(id: String, file: String): String {
+                      val f = Store.safe(this@MainActivity, "$id/${wavOf(file)}") ?: return ""
+                      return Base64.encodeToString(f.readBytes(), Base64.NO_WRAP)
+                  }
+
+                  /** Sesli videoyu galeriye (Movies/Maqa WA_Sticker) kaydeder. */
+                  @JavascriptInterface
+                  fun saveVideo(b64: String, mime: String, name: String) {
+                      Thread {
+                          try {
+                              val bytes = Base64.decode(b64, Base64.DEFAULT)
+                              val ext = if (mime.contains("mp4")) "mp4" else "webm"
+                              if (Build.VERSION.SDK_INT >= 29) {
+                                  val v = ContentValues().apply {
+                                      put(MediaStore.Video.Media.DISPLAY_NAME, "$name.$ext")
+                                      put(MediaStore.Video.Media.MIME_TYPE, mime)
+                                      put(MediaStore.Video.Media.RELATIVE_PATH, "Movies/Maqa WA_Sticker")
+                                  }
+                                  val u = contentResolver.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, v)!!
+                                  contentResolver.openOutputStream(u)!!.use { it.write(bytes) }
+                              } else {
+                                  File(getExternalFilesDir(Environment.DIRECTORY_MOVIES)!!, "$name.$ext").writeBytes(bytes)
+                              }
+                              msg("Video Galeri > Movies klasörüne kaydedildi. WhatsApp'ta sticker oluştururken bu videoyu seç.")
+                          } catch (e: Exception) { msg("Video kaydedilemedi") }
+                      }.start()
+                  }
+
+                  @JavascriptInterface
+                  fun exportPack(id: String) {
+                      val p = Store.find(Store.load(this@MainActivity), id) ?: return
+                      exportId = id
+                      val fn = p.getString("name").replace(Regex("[^\\p{L}\\p{N}_-]+"), "_").take(40)
+                      runOnUiThread {
+                          startActivityForResult(
+                              Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                                  .setType("application/octet-stream").putExtra(Intent.EXTRA_TITLE, "$fn.wastickers"), 3
+                          )
+                      }
+                  }
+
+                  @JavascriptInterface
+                  fun importPacks() {
+                      runOnUiThread {
+                          startActivityForResult(
+                              Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                                  .setType("*/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true), 4
+                          )
+                      }
+                  }
+
+                  @JavascriptInterface
+                  fun publish(id: String): String {
+                      val p = Store.find(Store.load(this@MainActivity), id) ?: return "Paket bulunamadı"
+                      val parts = Store.parts(p)
+                      if (parts.isEmpty()) return "Sabit veya video türünden en az 3 sticker gerekli."
+                      if (!File(d(id), "tray.png").exists()) return "Paket simgesi eksik."
+                      val left = p.getJSONArray("stickers").length() - parts.sumOf { it.files.size }
+                      queue.clear()
+                      queue.addAll(parts)
+                      runOnUiThread {
+                          if (parts.size > 1) Toast.makeText(this@MainActivity, "${parts.size} paket sırayla eklenecek", Toast.LENGTH_LONG).show()
+                          launchNext()
+                      }
+                      return if (left > 0) "ok:$left" else "ok"
+                  }
+              }
+          }
+          WA_EOF
+          mkdir -p app/src/main/java/com/example/wasticker
+          cat > app/src/main/java/com/example/wasticker/StickerContentProvider.kt <<'WA_EOF'
+          package com.example.wasticker
+
+          import android.content.ContentProvider
+          import android.content.ContentValues
+          import android.content.Context
+          import android.content.UriMatcher
+          import android.content.res.AssetFileDescriptor
+          import android.database.Cursor
+          import android.database.MatrixCursor
+          import android.net.Uri
+          import android.os.ParcelFileDescriptor
+          import org.json.JSONArray
+          import org.json.JSONObject
+          import java.io.File
+
+          /** WhatsApp'a giden parça: uygulamadaki tek paket, WhatsApp kurallarına göre bölünür. */
+          class Part(val id: String, val name: String, val anim: Boolean, val files: List<JSONObject>, val pack: JSONObject)
+
+          /** filesDir/packs/packs.json + packs/<id>/{sN.webp, tray.png} */
+          object Store {
+              const val MAX = 30
+              fun authority(c: Context) = c.packageName + ".stickercontentprovider"
+              fun root(c: Context) = File(c.filesDir, "packs").apply { mkdirs() }
+              fun dir(c: Context, id: String) = File(root(c), id).apply { mkdirs() }
+              fun load(c: Context): JSONArray = try {
+                  JSONArray(File(root(c), "packs.json").readText())
+              } catch (e: Exception) { JSONArray() }
+              fun save(c: Context, a: JSONArray) = File(root(c), "packs.json").writeText(a.toString())
+              fun find(a: JSONArray, id: String): JSONObject? {
+                  for (i in 0 until a.length()) if (a.getJSONObject(i).getString("id") == id) return a.getJSONObject(i)
+                  return null
+              }
+              fun touch(p: JSONObject) { p.put("version", System.currentTimeMillis().toString()) }
+              fun safe(c: Context, rel: String): File? {
+                  val r = root(c).canonicalFile
+                  val f = File(r, rel).canonicalFile
+                  return if (f.path.startsWith(r.path + File.separator) && f.isFile) f else null
+              }
+
+              /** Sabit ve video ayrı gruplanır, her grup en fazla 30'luk eşit parçalara bölünür (en az 3 sticker şart). */
+              fun parts(p: JSONObject): List<Part> {
+                  val id = p.getString("id")
+                  val st = p.getJSONArray("stickers")
+                  val all = (0 until st.length()).map { st.getJSONObject(it) }
+                  val groups = listOf(false, true)
+                      .map { a -> a to all.filter { it.optBoolean("anim", p.optBoolean("animated")) == a } }
+                      .filter { it.second.size >= 3 }
+                  val out = ArrayList<Part>()
+                  for ((a, list) in groups) {
+                      val n = (list.size + 29) / 30
+                      for (k in 0 until n) {
+                          var name = p.getString("name")
+                          if (groups.size > 1) name += if (a) " Video" else " Sabit"
+                          if (n > 1) name += " ${k + 1}/$n"
+                          out.add(Part("${id}_${if (a) "a" else "s"}${k + 1}", name.take(128), a,
+                              list.subList(list.size * k / n, list.size * (k + 1) / n), p))
+                      }
+                  }
+                  return out
+              }
+
+              fun allParts(c: Context): List<Part> {
+                  val a = load(c)
+                  return (0 until a.length()).flatMap { parts(a.getJSONObject(it)) }
+                      .filter { File(dir(c, it.pack.getString("id")), "tray.png").exists() }
+              }
+          }
+
+          class StickerContentProvider : ContentProvider() {
+              private lateinit var matcher: UriMatcher
+              private val meta = arrayOf(
+                  "sticker_pack_identifier", "sticker_pack_name", "sticker_pack_publisher",
+                  "sticker_pack_icon", "android_play_store_link", "ios_app_download_link",
+                  "sticker_pack_publisher_email", "sticker_pack_publisher_website",
+                  "sticker_pack_privacy_policy_website", "sticker_pack_license_agreement_website",
+                  "image_data_version", "whatsapp_will_not_cache_stickers", "animated_sticker_pack"
+              )
+
+              override fun onCreate(): Boolean {
+                  val a = Store.authority(context!!)
+                  matcher = UriMatcher(UriMatcher.NO_MATCH).apply {
+                      addURI(a, "metadata", 1)
+                      addURI(a, "metadata/*", 2)
+                      addURI(a, "stickers/*", 3)
+                      addURI(a, "stickers_asset/*/*", 4)
+                      addURI(a, "camera/*", 5)
+                  }
+                  return true
+              }
+
+              private fun row(p: Part) = arrayOf<Any>(
+                  p.id, p.name, p.pack.getString("author"), "tray.png", "", "", "", "", "", "",
+                  p.pack.getString("version"), 0, if (p.anim) 1 else 0
+              )
+
+              override fun query(uri: Uri, p: Array<String>?, s: String?, sa: Array<String>?, o: String?): Cursor? {
+                  val ctx = context!!
+                  val m = matcher.match(uri)
+                  val parts = Store.allParts(ctx)
+                  val last = uri.lastPathSegment
+                  val cur = when (m) {
+                      1, 2 -> MatrixCursor(meta).apply {
+                          parts.filter { m == 1 || it.id == last }.forEach { addRow(row(it)) }
+                      }
+                      3 -> MatrixCursor(arrayOf("sticker_file_name", "sticker_emoji", "sticker_accessibility_text")).apply {
+                          parts.find { it.id == last }?.files?.forEach {
+                              addRow(arrayOf<Any>(it.getString("file"), it.getString("emoji"), ""))
+                          }
+                      }
+                      else -> return null
+                  }
+                  cur.setNotificationUri(ctx.contentResolver, uri)
+                  return cur
+              }
+
+              override fun openAssetFile(uri: Uri, mode: String): AssetFileDescriptor? {
+                  if (matcher.match(uri) != 4) return null
+                  val packId = uri.pathSegments[1].substringBeforeLast("_")
+                  val f = Store.safe(context!!, packId + "/" + uri.pathSegments[2]) ?: return null
+                  return AssetFileDescriptor(ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_READ_ONLY), 0, f.length())
+              }
+
+              /** Kamera uygulamasının fotoğrafı/videoyu yazacağı geçici dosya (yalnızca cam.jpg ve cam.mp4). */
+              override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor? {
+                  if (matcher.match(uri) != 5) return null
+                  val n = uri.lastPathSegment
+                  if (n != "cam.jpg" && n != "cam.mp4") return null
+                  val m = ParcelFileDescriptor.parseMode(mode) or (if (mode.contains("w")) ParcelFileDescriptor.MODE_CREATE else 0)
+                  return ParcelFileDescriptor.open(File(context!!.cacheDir, n), m)
+              }
+
+              override fun getType(uri: Uri): String? {
+                  val a = Store.authority(context!!)
+                  return when (matcher.match(uri)) {
+                      1, 2 -> "vnd.android.cursor.dir/vnd.$a.metadata"
+                      3 -> "vnd.android.cursor.dir/vnd.$a.stickers"
+                      4 -> if (uri.lastPathSegment!!.endsWith(".png")) "image/png" else "image/webp"
+                      else -> null
+                  }
+              }
+
+              override fun insert(uri: Uri, v: ContentValues?): Uri? = null
+              override fun delete(uri: Uri, s: String?, a: Array<String>?) = 0
+              override fun update(uri: Uri, v: ContentValues?, s: String?, a: Array<String>?) = 0
+          }
+          WA_EOF
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: debug-keystore-v1
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.7
+      - run: gradle assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MaqaWA_Sticker-v7
+          path: app/build/outputs/apk/debug/app-debug.apk
